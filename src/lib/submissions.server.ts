@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { getServerEnvVar } from "./server-env";
 
 export type ConnectSubmission = {
   id: string;
@@ -39,43 +40,49 @@ export type AllSubmissions = {
 const DATA_DIR = join(process.cwd(), ".data");
 const DATA_FILE = join(DATA_DIR, "submissions.json");
 
-function ensureStorage(): AllSubmissions {
-  if (!existsSync(DATA_DIR)) {
-    mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!existsSync(DATA_FILE)) {
-    const initial: AllSubmissions = { connect: [], suggestions: [], contact: [] };
-    writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), "utf-8");
-    return initial;
-  }
+/**
+ * Optional local fallback store used during local offline development.
+ * Safely guarded with try/catch so on read-only environments like Cloudflare Workers
+ * it never throws or blocks execution.
+ */
+function getLocalDevStore(): AllSubmissions {
   try {
-    const raw = readFileSync(DATA_FILE, "utf-8");
-    const parsed = JSON.parse(raw) as AllSubmissions;
-    return {
-      connect: Array.isArray(parsed.connect) ? parsed.connect : [],
-      suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
-      contact: Array.isArray(parsed.contact) ? parsed.contact : [],
-    };
+    if (existsSync(DATA_FILE)) {
+      const raw = readFileSync(DATA_FILE, "utf-8");
+      const parsed = JSON.parse(raw) as AllSubmissions;
+      return {
+        connect: Array.isArray(parsed.connect) ? parsed.connect : [],
+        suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+        contact: Array.isArray(parsed.contact) ? parsed.contact : [],
+      };
+    }
   } catch {
-    const initial: AllSubmissions = { connect: [], suggestions: [], contact: [] };
-    writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), "utf-8");
-    return initial;
+    // Read-only filesystem or file unavailable
+  }
+  return { connect: [], suggestions: [], contact: [] };
+}
+
+function saveLocalDevStore(data: AllSubmissions) {
+  try {
+    if (!existsSync(DATA_DIR)) {
+      mkdirSync(DATA_DIR, { recursive: true });
+    }
+    writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
+  } catch {
+    // Safe no-op on read-only environments like Cloudflare Workers
   }
 }
 
-function persistStorage(data: AllSubmissions) {
-  if (!existsSync(DATA_DIR)) {
-    mkdirSync(DATA_DIR, { recursive: true });
-  }
-  writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
-}
-
+/**
+ * Securely creates a server-side Supabase client using request-time environment variables.
+ * Never exposes keys or credentials to the browser.
+ */
 function getServerSupabaseClient() {
-  const url = process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"];
+  const url = getServerEnvVar("SUPABASE_URL") || getServerEnvVar("VITE_SUPABASE_URL");
   const key =
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ||
-    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+    getServerEnvVar("SUPABASE_SERVICE_ROLE_KEY") ||
+    getServerEnvVar("SUPABASE_PUBLISHABLE_KEY") ||
+    getServerEnvVar("VITE_SUPABASE_PUBLISHABLE_KEY");
 
   if (!url || !key) return null;
   return createClient<Database>(url, key, {
@@ -94,16 +101,11 @@ export async function saveConnectSubmission(
     ...input,
   };
 
-  // Local persistent save
-  const store = ensureStorage();
-  store.connect.unshift(submission);
-  persistStorage(store);
-
-  // Supabase save (if configured)
+  // Primary durable storage: Supabase
   const supabase = getServerSupabaseClient();
   if (supabase) {
     try {
-      await supabase.from("connect_submissions").insert({
+      const { error } = await supabase.from("connect_submissions").insert({
         id: submission.id,
         created_at: submission.created_at,
         full_name: submission.full_name,
@@ -114,10 +116,20 @@ export async function saveConnectSubmission(
         action_type: submission.action_type,
         details: submission.details,
       });
+      if (error) {
+        console.error("Supabase connect_submissions insert error:", error);
+      }
     } catch (err) {
-      console.warn("Could not sync connect submission to Supabase:", err);
+      console.warn("Could not insert connect submission to Supabase:", err);
     }
+  } else {
+    console.warn("Supabase credentials not found at request time; skipping Supabase insert.");
   }
+
+  // Local development backup (safe no-op in serverless)
+  const localStore = getLocalDevStore();
+  localStore.connect.unshift(submission);
+  saveLocalDevStore(localStore);
 
   return submission;
 }
@@ -129,22 +141,29 @@ export async function saveSuggestionSubmission(suggestion: string): Promise<Sugg
     suggestion: suggestion.trim(),
   };
 
-  const store = ensureStorage();
-  store.suggestions.unshift(record);
-  persistStorage(store);
-
+  // Primary durable storage: Supabase
   const supabase = getServerSupabaseClient();
   if (supabase) {
     try {
-      await supabase.from("suggestion_submissions").insert({
+      const { error } = await supabase.from("suggestion_submissions").insert({
         id: record.id,
         created_at: record.created_at,
         suggestion: record.suggestion,
       });
+      if (error) {
+        console.error("Supabase suggestion_submissions insert error:", error);
+      }
     } catch (err) {
-      console.warn("Could not sync suggestion submission to Supabase:", err);
+      console.warn("Could not insert suggestion submission to Supabase:", err);
     }
+  } else {
+    console.warn("Supabase credentials not found at request time; skipping Supabase insert.");
   }
+
+  // Local development backup
+  const localStore = getLocalDevStore();
+  localStore.suggestions.unshift(record);
+  saveLocalDevStore(localStore);
 
   return record;
 }
@@ -160,40 +179,50 @@ export async function saveContactSubmission(
     message: input.message.trim(),
   };
 
-  const store = ensureStorage();
-  store.contact.unshift(record);
-  persistStorage(store);
-
+  // Primary durable storage: Supabase
   const supabase = getServerSupabaseClient();
   if (supabase) {
     try {
-      await supabase.from("contact_submissions").insert({
+      const { error } = await supabase.from("contact_submissions").insert({
         id: record.id,
         created_at: record.created_at,
         name: record.name,
         email: record.email,
         message: record.message,
       });
+      if (error) {
+        console.error("Supabase contact_submissions insert error:", error);
+      }
     } catch (err) {
-      console.warn("Could not sync contact submission to Supabase:", err);
+      console.warn("Could not insert contact submission to Supabase:", err);
     }
+  } else {
+    console.warn("Supabase credentials not found at request time; skipping Supabase insert.");
   }
+
+  // Local development backup
+  const localStore = getLocalDevStore();
+  localStore.contact.unshift(record);
+  saveLocalDevStore(localStore);
 
   return record;
 }
 
 // ---------------- ADMIN AUTH & FETCHING ---------------- //
 
-const SESSION_SECRET =
-  process.env["ADMIN_SESSION_SECRET"] ||
-  process.env["LOVABLE_CRON_SECRET"] ||
-  "signal-connect-africa-admin-secret-salt-2026";
+function getSessionSecret(): string {
+  return (
+    getServerEnvVar("ADMIN_SESSION_SECRET") ||
+    getServerEnvVar("ADMIN_PASSWORD") ||
+    "signal-connect-africa-admin-secret-salt-2026"
+  );
+}
 
 export function signAdminToken(username: string): string {
   const timestamp = Date.now().toString();
   const nonce = randomBytes(16).toString("hex");
   const payload = `${username}:${timestamp}:${nonce}`;
-  const sig = createHmac("sha256", SESSION_SECRET).update(payload).digest("hex");
+  const sig = createHmac("sha256", getSessionSecret()).update(payload).digest("hex");
   return Buffer.from(`${payload}:${sig}`).toString("base64url");
 }
 
@@ -213,7 +242,7 @@ export function verifyAdminToken(token: string): boolean {
     }
 
     const payload = `${username}:${timestampStr}:${nonce}`;
-    const expectedSig = createHmac("sha256", SESSION_SECRET).update(payload).digest("hex");
+    const expectedSig = createHmac("sha256", getSessionSecret()).update(payload).digest("hex");
 
     return timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig));
   } catch {
@@ -226,8 +255,8 @@ export type LoginResult =
   | { success: false; error: string; needsConfig?: boolean };
 
 export function verifyAdminCredentials(user: string, pass: string): LoginResult {
-  const expectedUser = process.env["ADMIN_USERNAME"];
-  const expectedPass = process.env["ADMIN_PASSWORD"];
+  const expectedUser = getServerEnvVar("ADMIN_USERNAME");
+  const expectedPass = getServerEnvVar("ADMIN_PASSWORD");
 
   if (!expectedUser || !expectedPass) {
     return {
@@ -255,14 +284,20 @@ export function verifyAdminCredentials(user: string, pass: string): LoginResult 
   return { success: false, error: "Invalid username or password. Please try again." };
 }
 
+/**
+ * Loads submissions directly from Supabase as durable storage.
+ */
 export async function fetchAllSubmissions(token: string): Promise<AllSubmissions | null> {
   if (!verifyAdminToken(token)) {
     return null;
   }
 
-  const store = ensureStorage();
+  const result: AllSubmissions = {
+    connect: [],
+    suggestions: [],
+    contact: [],
+  };
 
-  // Also query Supabase if available and merge
   const supabase = getServerSupabaseClient();
   if (supabase) {
     try {
@@ -276,35 +311,43 @@ export async function fetchAllSubmissions(token: string): Promise<AllSubmissions
       ]);
 
       if (connectRes.data && connectRes.data.length > 0) {
-        const ids = new Set(store.connect.map((c) => c.id));
-        for (const item of connectRes.data) {
-          if (!ids.has(item.id)) store.connect.push(item as ConnectSubmission);
-        }
+        result.connect = connectRes.data as ConnectSubmission[];
       }
-
       if (suggestRes.data && suggestRes.data.length > 0) {
-        const ids = new Set(store.suggestions.map((s) => s.id));
-        for (const item of suggestRes.data) {
-          if (!ids.has(item.id)) store.suggestions.push(item as SuggestionSubmission);
-        }
+        result.suggestions = suggestRes.data as SuggestionSubmission[];
       }
-
       if (contactRes.data && contactRes.data.length > 0) {
-        const ids = new Set(store.contact.map((c) => c.id));
-        for (const item of contactRes.data) {
-          if (!ids.has(item.id)) store.contact.push(item as ContactSubmission);
-        }
+        result.contact = contactRes.data as ContactSubmission[];
       }
     } catch (err) {
-      console.warn("Could not read submissions from Supabase, serving local store:", err);
+      console.warn("Could not read submissions from Supabase:", err);
     }
   }
 
-  store.connect.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  store.suggestions.sort(
+  // Merge any local dev records (for offline local development only)
+  const localStore = getLocalDevStore();
+  const connectIds = new Set(result.connect.map((c) => c.id));
+  for (const item of localStore.connect) {
+    if (!connectIds.has(item.id)) result.connect.push(item);
+  }
+  const suggestIds = new Set(result.suggestions.map((s) => s.id));
+  for (const item of localStore.suggestions) {
+    if (!suggestIds.has(item.id)) result.suggestions.push(item);
+  }
+  const contactIds = new Set(result.contact.map((c) => c.id));
+  for (const item of localStore.contact) {
+    if (!contactIds.has(item.id)) result.contact.push(item);
+  }
+
+  result.connect.sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
-  store.contact.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  result.suggestions.sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  );
+  result.contact.sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  );
 
-  return store;
+  return result;
 }
