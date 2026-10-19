@@ -34,6 +34,14 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
         <Link to="/about" onClick={closeMenu}>
           About
         </Link>
+        <a
+          href="https://scaacademy.study/"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={closeMenu}
+        >
+          Academy
+        </a>
         <Link to="/faqs" onClick={closeMenu}>
           FAQs
         </Link>
@@ -80,6 +88,9 @@ export function SiteFooter() {
         <nav className="footer-links" aria-label="Footer navigation">
           <Link to="/">Home</Link>
           <Link to="/about">About</Link>
+          <a href="https://scaacademy.study/" target="_blank" rel="noopener noreferrer">
+            Academy
+          </a>
           <Link to="/faqs">FAQs</Link>
           <Link to="/donate">Donate</Link>
           <Link to="/contact">Contact</Link>

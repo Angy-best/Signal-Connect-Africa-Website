@@ -11,10 +11,7 @@
       "action_type": "Skill Up",
       "details": {
         "skills_to_develop": "Software development and data science",
-        "preferred_learning_style": [
-          "Workshops",
-          "Online Courses"
-        ],
+        "preferred_learning_style": ["Workshops", "Online Courses"],
         "participated_before": "No",
         "consent_confirmed": true
       }

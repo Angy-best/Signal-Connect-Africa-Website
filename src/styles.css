@@ -1773,3 +1773,319 @@ footer > img {
     transition: none;
   }
 }
+
+/* ---------------- FEATURED CERTIFICATION SECTION ---------------- */
+.featured-cert-section {
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.featured-cert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  max-width: 1200px;
+  margin: 0 auto 3rem auto;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  padding-bottom: 1.5rem;
+}
+
+.featured-cert-title {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.featured-cert-count {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+  text-transform: lowercase;
+  font-weight: 500;
+}
+
+.featured-cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Left Panel - Vibrant Yellow Card */
+.cert-card-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 3.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.cert-badge-icon {
+  margin-bottom: 1.5rem;
+}
+
+.cert-title {
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(2rem, 2.8vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 0 0 1.25rem 0;
+  color: var(--ink);
+}
+
+.cert-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.cert-rating-score {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.cert-stars {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+
+.cert-rating-count {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.cert-tagline {
+  color: var(--cobalt);
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 0 0 1.25rem 0;
+}
+
+.cert-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.cert-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cert-description {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0 0 2rem 0;
+  color: var(--ink);
+}
+
+.cert-audience-block {
+  margin-bottom: 2rem;
+}
+
+.cert-audience-label {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0 0 0.4rem 0;
+  color: var(--ink);
+}
+
+.cert-audience-text {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.cert-divider-yellow {
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  margin: auto 0 1.75rem 0;
+}
+
+.cert-fee-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cert-fee-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.cert-fee-amount {
+  font-size: clamp(2.8rem, 4.5vw, 4rem);
+  font-weight: 900;
+  color: var(--cobalt);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Right Panel - White Card */
+.cert-card-white {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 3.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+}
+
+.cert-section-block {
+  margin-bottom: 2.25rem;
+}
+
+.cert-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.cert-section-title {
+  font-family: "Playfair Display", serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--cobalt);
+  margin: 0;
+  line-height: 1.15;
+}
+
+.cert-section-desc {
+  font-size: 1rem;
+  line-height: 1.65;
+  margin: 0;
+  color: var(--ink);
+}
+
+.cert-perks-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cert-perks-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.cert-deadline {
+  font-size: 0.95rem;
+  margin: 1.5rem 0 0 0;
+  color: var(--ink);
+}
+
+.cert-divider-white {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: auto 0 1.5rem 0;
+}
+
+.cert-eligibility {
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Action Buttons */
+.featured-cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: center;
+  margin-top: 3.5rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cert-btn-primary {
+  background: var(--cobalt);
+  color: #ffffff !important;
+  border: 1px solid var(--cobalt);
+  padding: 1.15rem 2.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer !important;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  text-decoration: none;
+}
+
+.cert-btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.cert-btn-secondary {
+  background: transparent;
+  color: var(--cobalt) !important;
+  border: 1px solid var(--cobalt);
+  padding: 1.15rem 2.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer !important;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+  text-decoration: none;
+}
+
+.cert-btn-secondary:hover {
+  background: var(--cobalt);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .featured-cert-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .cert-card-yellow,
+  .cert-card-white {
+    padding: 2.5rem 1.8rem;
+  }
+  .featured-cert-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cert-btn-primary,
+  .cert-btn-secondary {
+    justify-content: center;
+  }
+}

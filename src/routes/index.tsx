@@ -17,6 +17,7 @@ import lagos from "@/assets/signal/lagos.jpg";
 import { SuggestionSection } from "@/components/suggestion";
 import { SiteFooter, SiteHeader } from "@/components/signal-site";
 import { useConnectModal } from "@/components/connect-modal";
+import { FeaturedCertificationSection } from "@/components/featured-certification";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,6 +68,7 @@ function HomePage() {
         <p>empowers</p>
         <p>every life.</p>
       </section>
+      <FeaturedCertificationSection />
       <section className="chronicles section-pad">
         <div className="section-kicker light-kicker">
           <span>01</span> Creator chronicles
