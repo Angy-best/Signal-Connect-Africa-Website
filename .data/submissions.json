@@ -1,0 +1,51 @@
+{
+  "connect": [
+    {
+      "id": "b40b3e9bcb1f7b1bbb4a09149459e5fc",
+      "created_at": "2026-10-19T07:00:10.561Z",
+      "full_name": "Kofi Mensah",
+      "email": "kofi@example.com",
+      "industry": "Education Tech",
+      "country": "Ghana",
+      "phone": "+233200112233",
+      "action_type": "Skill Up",
+      "details": {
+        "skills_to_develop": "Software development and data science",
+        "preferred_learning_style": [
+          "Workshops",
+          "Online Courses"
+        ],
+        "participated_before": "No",
+        "consent_confirmed": true
+      }
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "482b063b58051f242d51e113757d0f12",
+      "created_at": "2026-10-19T07:00:04.018Z",
+      "suggestion": "Expand technical training hubs across East Africa."
+    },
+    {
+      "id": "a7f887bbebea4da99b088a3294497cf8",
+      "created_at": "2026-10-19T06:49:48.349Z",
+      "suggestion": "hi, i think what u are doing is amazing. thanks"
+    }
+  ],
+  "contact": [
+    {
+      "id": "cb562c1302e8c9e55672b61f5274bba1",
+      "created_at": "2026-10-19T07:00:04.359Z",
+      "name": "Amina Bello",
+      "email": "amina@example.com",
+      "message": "Interested in partnering on digital skills workshops."
+    },
+    {
+      "id": "0cebcb34d234026a0cf2ad47c9e4e65b",
+      "created_at": "2026-10-19T06:50:18.296Z",
+      "name": "AJ",
+      "email": "ajartsdesigner@gmail.com",
+      "message": "anything please"
+    }
+  ]
+}
